@@ -285,6 +285,7 @@
         { value: "shcs", label: "Socket Head Cap (SHCS — Tall Cylindrical)", comp: "bolt", title: "Socket Head Cap Screw" },
         { value: "bhcs", label: "Button Head (BHCS — Low-Profile Dome)", comp: "bolt", title: "Button Head Cap Screw" },
         { value: "fhcs", label: "Flat / Countersunk (FHCS — Conical)", comp: "bolt", title: "Flat Head Countersunk Screw" },
+        { value: "self_tapping", label: "Self-Tapping Screw (Flat Head)", comp: "bolt", title: "Flat Head Self-Tapping Screw", defaultDrive: "phillips" },
         { value: "hex", label: "Hex Head Bolt", comp: "bolt", title: "Hex Head Bolt" },
         { value: "pan", label: "Pan Head Screw", comp: "bolt", title: "Pan Head Screw" },
         { value: "nut", label: "Hex Nut", comp: "nut", title: "Hex Nut" },
@@ -298,6 +299,14 @@
         { value: "fender_washer", label: "Fender Washer (Large OD, ID × OD)", comp: "washer", title: "Fender Washer" },
         { value: "split_washer", label: "Split Lock Washer", comp: "washer", title: "Split Lock Washer" },
         { value: "insert", label: "Brass Heat-Set Insert", comp: "insert", title: "Brass Heat-Set Insert" }
+    ];
+
+    const DRIVE_OPTIONS = [
+        { value: "hex", label: "Hex / Allen" },
+        { value: "phillips", label: "Phillips (+)" },
+        { value: "torx", label: "Torx (Star)" },
+        { value: "slotted", label: "Slotted (−)" },
+        { value: "none", label: "None (Nut / Washer / Insert)" }
     ];
 
     const FINISH_OPTIONS = [
@@ -553,11 +562,20 @@
                     if (hObj.comp === "nut") {
                         currentGroups[i].length = "";
                     }
+                    if (hObj.defaultDrive) {
+                        currentGroups[i].drive = hObj.defaultDrive;
+                    } else if (hObj.comp === "nut" || hObj.comp === "washer" || hObj.comp === "insert") {
+                        currentGroups[i].drive = "none";
+                    } else if (currentGroups[i].drive === "none" || !currentGroups[i].drive) {
+                        currentGroups[i].drive = "hex";
+                    }
                 }
+            } else if (field === "drive") {
+                currentGroups[i].drive = value;
             }
-            if (field === "size" || field === "head") {
+            if (field === "size" || field === "head" || field === "drive") {
                 try {
-                    const res = await fetch(`/api/ingest/specs?size=${encodeURIComponent(currentGroups[i].size || '')}&head=${encodeURIComponent(currentGroups[i].head || 'shcs')}`);
+                    const res = await fetch(`/api/ingest/specs?size=${encodeURIComponent(currentGroups[i].size || '')}&head=${encodeURIComponent(currentGroups[i].head || 'shcs')}&drive=${encodeURIComponent(currentGroups[i].drive || 'hex')}`);
                     if (res.ok) {
                         const sp = await res.json();
                         currentGroups[i].pitch = sp.pitch || "";
@@ -695,6 +713,7 @@
             const lenEl = document.getElementById(`grp-len-${idx}`);
             const pitchEl = document.getElementById(`grp-pitch-${idx}`);
             const headEl = document.getElementById(`grp-head-${idx}`);
+            const driveEl = document.getElementById(`grp-drive-${idx}`);
             const finEl = document.getElementById(`grp-finish-${idx}`);
             const keyEl = document.getElementById(`grp-key-${idx}`);
             if (nameEl) g.name = nameEl.value;
@@ -703,6 +722,7 @@
             if (lenEl) g.length = lenEl.value;
             if (pitchEl) g.pitch = pitchEl.value;
             if (headEl) g.head = headEl.value;
+            if (driveEl) g.drive = driveEl.value;
             if (finEl) {
                 g.finish = finEl.value;
                 const fObj = FINISH_OPTIONS.find(f => f.label === finEl.value);
@@ -725,6 +745,11 @@
 
             const headOptsHtml = HEAD_OPTIONS.map(h =>
                 `<option value="${h.value}" ${g.head === h.value ? 'selected' : ''}>${h.label}</option>`
+            ).join("");
+
+            const curDrive = (g.drive || "hex").toLowerCase();
+            const driveOptsHtml = DRIVE_OPTIONS.map(d =>
+                `<option value="${d.value}" ${curDrive === d.value ? 'selected' : ''}>${d.label}</option>`
             ).join("");
 
             const finishOptsHtml = FINISH_OPTIONS.map(f =>
@@ -792,12 +817,19 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     <div>
                         <label class="block text-xs text-slate-400 mb-1">Hardware / Head Style</label>
                         <select id="grp-head-${idx}" onchange="onGroupSpecChange(${idx}, 'head', this.value)"
                             class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white">
                             ${headOptsHtml}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Drive Type</label>
+                        <select id="grp-drive-${idx}" onchange="onGroupSpecChange(${idx}, 'drive', this.value)"
+                            class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                            ${driveOptsHtml}
                         </select>
                     </div>
                     <div>

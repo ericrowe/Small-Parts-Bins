@@ -42,6 +42,7 @@ HEAD_DISPLAY_NAMES: Dict[str, str] = {
     "shcs": "Socket Head Cap Screw",
     "bhcs": "Button Head Cap Screw",
     "fhcs": "Flat Head Countersunk Screw",
+    "self_tapping": "Flat Head Self-Tapping Screw",
     "hex": "Hex Head Bolt",
     "pan": "Pan Head Screw",
     "nut": "Hex Nut",
@@ -128,6 +129,11 @@ def normalize_head_and_comp_type(raw_head: Optional[str], raw_comp: Optional[str
         "dome": "bhcs",
         "flat": "fhcs",
         "countersunk": "fhcs",
+        "self_tapping": "self_tapping",
+        "self-tapping": "self_tapping",
+        "self tapping": "self_tapping",
+        "self_tapping_screw": "self_tapping",
+        "self tapping screw": "self_tapping",
         "hex_nut": "nut",
         "hex nut": "nut",
         "lock_nut": "nyloc",
@@ -257,9 +263,12 @@ def lookup_fastener_specs(size: str, head: str = "shcs", drive: str = "hex") -> 
                     "tool_key": "",
                     "category_id": "nuts_washers",
                 }
+            drive_norm = (drive or "hex").strip().lower()
             hex_map = m.get("hex_key", {})
             torx_map = m.get("torx_key", {})
-            if drive == "torx" and isinstance(torx_map, dict):
+            if drive_norm == "phillips":
+                tool_key = "PH0" if clean_sz in ("M1.6", "M2") else ("PH1" if clean_sz in ("M2.5", "M3", "M4") else "PH2")
+            elif drive_norm == "torx" and isinstance(torx_map, dict):
                 tool_key = torx_map.get(head_key) or torx_map.get("shcs", "")
             elif isinstance(hex_map, dict):
                 tool_key = hex_map.get(head_key) or hex_map.get("shcs", "")
@@ -270,6 +279,7 @@ def lookup_fastener_specs(size: str, head: str = "shcs", drive: str = "hex") -> 
                 "tap_drill": m.get("tap_drill", ""),
                 "clearance_drill": m.get("clearance_drill", ""),
                 "tool_key": tool_key,
+                "drive": drive_norm,
                 "category_id": "metric_coarse",
             }
 
@@ -308,6 +318,7 @@ def lookup_fastener_specs(size: str, head: str = "shcs", drive: str = "hex") -> 
         "tap_drill": "",
         "clearance_drill": "",
         "tool_key": NUT_WRENCH_FLATS_MAP.get(clean_sz, "") if comp_type == "nut" else "",
+        "drive": (drive or "hex").strip().lower(),
         "category_id": "nuts_washers" if comp_type in ("nut", "washer") else ("metric_coarse" if clean_sz.startswith("M") else "imperial_unc"),
     }
 

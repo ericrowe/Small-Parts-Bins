@@ -923,4 +923,44 @@ def test_list_ingested_bins_single_pass_efficiency_and_loopback_api(monkeypatch,
         set_homebox_mock_transport(None)
 
 
+def test_self_tapping_head_normalization_and_specs():
+    """Plan S13: self_tapping normalizes to ('self_tapping', 'bolt') and preserves explicit phillips drive."""
+    from server.app.services.part_ingestor_service import (
+        HEAD_DISPLAY_NAMES,
+        lookup_fastener_specs,
+        normalize_head_and_comp_type,
+    )
+
+    assert "self_tapping" in HEAD_DISPLAY_NAMES
+    assert normalize_head_and_comp_type("self_tapping") == ("self_tapping", "bolt")
+    assert normalize_head_and_comp_type("Self-Tapping") == ("self_tapping", "bolt")
+    specs = lookup_fastener_specs("M3", head="self_tapping", drive="phillips")
+    assert specs["drive"] == "phillips"
+
+
+def test_ingest_html_renders_self_tapping_and_drive_selector():
+    """Plan S13: /ingest renders Self-Tapping Screw option and Drive Type selector (Phillips/Hex/Torx/Slotted)."""
+    from fastapi.testclient import TestClient
+    from server.app.main import app
+
+    client = TestClient(app)
+    resp = client.get("/ingest")
+    assert resp.status_code == 200
+    html = resp.text
+    assert "self_tapping" in html
+    assert "DRIVE_OPTIONS" in html
+    assert "phillips" in html
+    assert "grp-drive-" in html
+
+
+def test_vector_icons_self_tapping_flat_head_and_phillips_drive():
+    """Plan S13: vector_icons renders flat-head silhouette for self_tapping and cross icon for phillips drive."""
+    from hardware.labels.vector_icons import get_drive_icon_svg, get_head_icon_svg
+
+    head_svg = get_head_icon_svg("self_tapping", 0, 0, 24, 24)
+    drive_svg = get_drive_icon_svg("phillips", 0, 0, 24)
+    assert "<polygon" in head_svg
+    assert "<svg" in drive_svg or "<path" in drive_svg or "<line" in drive_svg or "<polygon" in drive_svg
+
+
 

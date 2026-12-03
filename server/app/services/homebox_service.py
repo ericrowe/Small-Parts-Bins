@@ -551,6 +551,7 @@ def commit_cartridge_to_homebox(
             "button": "Button Head Cap Screw (BHCS)",
             "fhcs": "Flat / Countersunk Head Screw (FHCS)",
             "flat": "Flat / Countersunk Head Screw (FHCS)",
+            "self_tapping": "Flat Head Self-Tapping Screw",
             "hex": "Hex Head Bolt",
             "pan": "Pan Head Screw",
             "truss": "Truss Head Screw",

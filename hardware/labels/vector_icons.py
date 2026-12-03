@@ -30,7 +30,7 @@ def get_head_icon_svg(head: str, x: float, y: float, w: float, h: float, color: 
             <path d="M 3,13 C 3,5 21,5 21,13 Z"/>
             <rect x="9.5" y="13" width="5" height="9"/>
         </g>'''
-    elif head in ("fhcs", "flat", "countersunk"):
+    elif head in ("fhcs", "flat", "countersunk", "self_tapping"):
         # Countersunk flat top 90 degree slope:
         paths = f'''<g {transform} fill="{color}">
             <polygon points="3,4 21,4 14.5,13 9.5,13"/>
