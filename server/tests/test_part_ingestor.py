@@ -988,4 +988,49 @@ def test_acorn_nut_normalization_specs_and_ui():
     assert "showDrive" in resp.text
 
 
+def test_self_tapping_label_svg_uses_pointed_icon_and_blue_yellow_two_color():
+    """Plan S15: Metric self-tapping screws render pointed screw icon, Blue top bar, and Yellow bottom strip."""
+    from hardware.labels.canonical_label import generate_split_vertical_sheet_svg
+    from hardware.labels.vector_icons import get_component_icon_svg
+    from server.app.services.label_service import homebox_bin_to_label_data
+
+    lbl = homebox_bin_to_label_data(
+        {
+            "bin_4digit": "0057",
+            "size": "M3",
+            "length": "12 mm",
+            "name": "M3 × 12 mm Flat Head Self-Tapping Screw (Black Oxide Steel)",
+            "drive": "phillips",
+        }
+    )
+    assert lbl.head == "self_tapping"
+    assert lbl.comp_type == "self_tapping"
+    assert lbl.accent_color.upper() == "#0077CC"
+
+    icon_svg = get_component_icon_svg("self_tapping", 0, 0, 24, 24)
+    assert "part-illustration-self-tapping" in icon_svg
+
+    sheet_svg = generate_split_vertical_sheet_svg([lbl])
+    assert "#0077CC" in sheet_svg
+    assert "#D4A017" in sheet_svg
+    assert "part-illustration-self-tapping" in sheet_svg
+
+    acorn_lbl = homebox_bin_to_label_data(
+        {
+            "bin_4digit": "0063",
+            "size": "#8-32",
+            "length": "",
+            "name": "#8-32 Acorn Nut (Stainless Steel (Silver))",
+        }
+    )
+    assert acorn_lbl.head == "acorn_nut"
+    assert acorn_lbl.comp_type == "nut"
+    acorn_svg = generate_split_vertical_sheet_svg([acorn_lbl])
+    assert "part-illustration-acorn-nut" in acorn_svg
+
+    from pathlib import Path
+    tpl = (Path(__file__).resolve().parents[1] / "templates" / "label_batch_export.html").read_text(encoding="utf-8")
+    assert 'value="acorn_nut"' in tpl
+
+
 

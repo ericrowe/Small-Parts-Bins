@@ -58,6 +58,8 @@ Every plan MUST include all 7 mandatory sections:
 - **`S12`**: Fix Multi-Screw Cluster Patch Mask Shape Mismatch in `classify_bolt_head_type` (`IMG_6399.jpeg`) ([`docs/plans/complete/2026-11-16-S12_cluster_patch_mask_shape_mismatch_bugfix_plan.md`](complete/2026-11-16-S12_cluster_patch_mask_shape_mismatch_bugfix_plan.md)) (`ARCHIVED`)
 - **`S13`**: Self-Tapping Screw Hardware Type, Drive Type Selector & Today's Homebox Record Backfill ([`docs/plans/complete/2026-12-02-S13_self_tapping_screw_and_drive_type_ingestor_plan.md`](complete/2026-12-02-S13_self_tapping_screw_and_drive_type_ingestor_plan.md)) (`ARCHIVED`)
 - **`S14`**: Acorn / Cap Nut Support in Cartridge Parts Ingestor ([`docs/plans/complete/2026-12-02-S14_acorn_nut_ingestor_support_plan.md`](complete/2026-12-02-S14_acorn_nut_ingestor_support_plan.md)) (`ARCHIVED`)
+- **`S15`**: Self-Tapping Screw Pointed Label Icon & Blue/Yellow Two-Color Strip ([`docs/plans/complete/2026-12-02-S15_self_tapping_label_icon_and_yellow_strip_plan.md`](complete/2026-12-02-S15_self_tapping_label_icon_and_yellow_strip_plan.md)) (`ARCHIVED`)
+- **`S16`**: Two-Line SAE Thread Size & Pitch Layout on Label A Top Color Bar ([`docs/plans/complete/2026-12-02-S16_sae_two_line_label_size_and_pitch_plan.md`](complete/2026-12-02-S16_sae_two_line_label_size_and_pitch_plan.md)) (`ARCHIVED`)
 
 ---
 

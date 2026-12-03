@@ -147,6 +147,15 @@ def get_component_icon_svg(comp_type: str, x: float, y: float, w: float, h: floa
             <line x1="7" y1="3" x2="17" y2="12" stroke="#8A6D3B" stroke-width="0.8" opacity="0.6"/>
             <line x1="17" y1="12" x2="7" y2="21" stroke="#8A6D3B" stroke-width="0.8" opacity="0.6"/>
         </g>'''
+    elif "self_tapping" in comp_type or "wood" in comp_type:
+        # Pointed self-tapping screw (conical flat head + tapered threaded tip):
+        paths = f'''<g class="part-illustration-self-tapping" {transform} fill="{color}">
+            <polygon points="3,3 21,3 15,9 9,9"/>
+            <polygon points="9,9 15,9 14,17 12,22 10,17"/>
+            <line x1="9" y1="12" x2="15" y2="11" stroke="#FFFFFF" stroke-width="0.9"/>
+            <line x1="9.5" y1="15" x2="14.5" y2="14" stroke="#FFFFFF" stroke-width="0.9"/>
+            <line x1="10.2" y1="18" x2="13.8" y2="17" stroke="#FFFFFF" stroke-width="0.9"/>
+        </g>'''
     else:
         paths = f'''<g {transform} fill="{color}">
             <circle cx="12" cy="12" r="8"/>
@@ -208,6 +217,16 @@ def get_label_b_part_illustration_svg(
             <line x1="66" y1="44" x2="66" y2="88" stroke="#FFFFFF" stroke-width="3"/>
             <line x1="38" y1="15" x2="38" y2="44" stroke="{color}" stroke-width="2.2" stroke-dasharray="3,3"/>
             <line x1="62" y1="15" x2="62" y2="44" stroke="{color}" stroke-width="2.2" stroke-dasharray="3,3"/>
+        </g>'''
+
+    # 3b. Acorn / Cap Nut (Hex base + solid domed cap at top)
+    if h_type in ("acorn_nut", "acorn") or c_type == "acorn_nut":
+        return f'''<g class="part-illustration-acorn-nut" {transform}>
+            <path d="M 18,46 C 18,12 82,12 82,46 Z" fill="{color}"/>
+            <path d="M 28,38 C 32,22 46,18 52,18" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" opacity="0.65"/>
+            <polygon points="10,46 90,46 90,84 82,90 18,90 10,84" fill="{color}"/>
+            <line x1="34" y1="46" x2="34" y2="90" stroke="#FFFFFF" stroke-width="3"/>
+            <line x1="66" y1="46" x2="66" y2="90" stroke="#FFFFFF" stroke-width="3"/>
         </g>'''
 
     # 4. Flange / Serrated Nut (Hex body + wide flared serrated base flange)
@@ -285,6 +304,24 @@ def get_label_b_part_illustration_svg(
             <line x1="74" y1="51" x2="67" y2="71" stroke="#FFFFFF" stroke-width="2.5"/>
             <rect x="27" y="74" width="46" height="16" rx="2" fill="{color}"/>
             <ellipse cx="50" cy="14" rx="16" ry="3.5" fill="#FFFFFF"/>
+        </g>'''
+
+    # 10b. Pointed Self-Tapping Screw (Flat/countersunk head + tapered pointed threaded shank)
+    if c_type in ("self_tapping", "wood") or h_type == "self_tapping":
+        b_scale_x = w / 100.0
+        b_scale_y = min(h / 100.0, b_scale_x * 1.32)
+        b_ox = x + (w - 100.0 * b_scale_x) / 2.0
+        b_oy = y + (h - 100.0 * b_scale_y) / 2.0
+        b_transform = f'transform="translate({b_ox:.2f},{b_oy:.2f}) scale({b_scale_x:.4f},{b_scale_y:.4f})"'
+        return f'''<g class="part-illustration-self-tapping" {b_transform}>
+            <polygon points="10,6 90,6 68,24 32,24" fill="{color}"/>
+            <polygon points="32,24 68,24 64,66 50,97 36,66" fill="{color}"/>
+            <line x1="32" y1="34" x2="67" y2="30" stroke="#FFFFFF" stroke-width="2.6"/>
+            <line x1="33" y1="44" x2="66" y2="40" stroke="#FFFFFF" stroke-width="2.6"/>
+            <line x1="34" y1="54" x2="65" y2="50" stroke="#FFFFFF" stroke-width="2.6"/>
+            <line x1="35" y1="64" x2="64" y2="60" stroke="#FFFFFF" stroke-width="2.6"/>
+            <line x1="39" y1="74" x2="60" y2="70" stroke="#FFFFFF" stroke-width="2.4"/>
+            <line x1="43" y1="84" x2="56" y2="80" stroke="#FFFFFF" stroke-width="2.2"/>
         </g>'''
 
     # 11. Generic Bolt (Used for ALL bolts & screws regardless of head type — fills vertical height)

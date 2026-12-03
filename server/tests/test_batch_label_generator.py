@@ -573,4 +573,61 @@ def test_washer_labels_big_washer_header_and_multi_od_extraction():
     assert "mm<" not in svg_052
 
 
+def test_sae_label_renders_two_line_size_and_pitch():
+    """Plan S16: SAE sizes with pitch (#8-32, 3/8"-16) render on two lines inside Label A's top color bar."""
+    import xml.etree.ElementTree as ET
+    from hardware.labels.canonical_label import LabelData, render_vertical_split_label_pair_svg
+
+    svg_sae_num = render_vertical_split_label_pair_svg(
+        LabelData(
+            part_id="BIN-063",
+            size="#8-32",
+            length="",
+            head="acorn_nut",
+            comp_type="nut",
+            accent_color="#E65100",
+            bin_id="0063",
+        )
+    )
+    ET.fromstring(f'<svg xmlns="http://www.w3.org/2000/svg">{svg_sae_num}</svg>')
+    assert ">#8<" in svg_sae_num
+    assert ">32<" in svg_sae_num
+    assert ">#8-32<" not in svg_sae_num
+
+    svg_sae_frac = render_vertical_split_label_pair_svg(
+        LabelData(
+            part_id="BIN-064",
+            size='3/8"-16',
+            length='1"',
+            head="shcs",
+            comp_type="bolt",
+            accent_color="#E65100",
+            bin_id="0064",
+        )
+    )
+    ET.fromstring(f'<svg xmlns="http://www.w3.org/2000/svg">{svg_sae_frac}</svg>')
+    assert ">3/8<" in svg_sae_frac
+    assert ">16<" in svg_sae_frac
+
+    svg_metric = render_vertical_split_label_pair_svg(
+        LabelData(
+            part_id="BIN-001",
+            size="M3",
+            length="10",
+            head="shcs",
+            comp_type="bolt",
+            accent_color="#0077CC",
+            bin_id="0001",
+        )
+    )
+    assert ">M3<" in svg_metric
+
+    from server.app.services.homebox_service import _extract_cartridge_specs_from_homebox_bin
+    s64 = _extract_cartridge_specs_from_homebox_bin("BIN-064 (3/8-16 Nut)", "", "BIN-064", [])
+    assert s64["size"] == "3/8-16"
+    s65 = _extract_cartridge_specs_from_homebox_bin('BIN-065 (3/8"-16 × 1-1/2")', "", "BIN-065", [])
+    assert s65["size"] == "3/8-16"
+    assert s65["length"] == "1-1/2"
+
+
 

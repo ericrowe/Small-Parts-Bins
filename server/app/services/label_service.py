@@ -38,6 +38,38 @@ CATEGORY_COLOR_MAP: Dict[str, str] = {
 }
 
 
+def _infer_head_and_comp_from_blob(blob: str) -> tuple[str, str]:
+    """Infer canonical (head, comp_type) from an item name/note string."""
+    b = (blob or "").lower()
+    if "self-tapping" in b or "self tapping" in b or "self_tapping" in b:
+        return "self_tapping", "self_tapping"
+    if "nyloc" in b:
+        return "nyloc", "nut"
+    if "pre-insert" in b or "pre_insert" in b or "pre-ins" in b:
+        return "tnut_pre", "nut"
+    if "post-insert" in b or "post_insert" in b or "post-ins" in b:
+        return "tnut_post", "nut"
+    if "t-nut" in b or "tnut" in b:
+        return "tnut_pre", "nut"
+    if "flange" in b:
+        return "flange_nut", "nut"
+    if "square" in b:
+        return "square_nut", "nut"
+    if "acorn" in b or "cap nut" in b:
+        return "acorn_nut", "nut"
+    if "nut" in b:
+        return "nut", "nut"
+    if "split" in b:
+        return "split_washer", "washer"
+    if "fender" in b:
+        return "fender_washer", "washer"
+    if "washer" in b:
+        return "washer", "washer"
+    if "insert" in b:
+        return "insert", "insert"
+    return "", ""
+
+
 def homebox_bin_to_label_data(hb_bin: Dict[str, Any]) -> LabelData:
     """Convert a Homebox cartridge bin dictionary (from list_ingested_bins) into a LabelData instance."""
     bin_4d = format_four_digit_bin(
@@ -46,11 +78,22 @@ def homebox_bin_to_label_data(hb_bin: Dict[str, Any]) -> LabelData:
     )
     size = (hb_bin.get("size") or hb_bin.get("bin_code") or "M3").strip()
     length = (hb_bin.get("length") or "").strip()
-    head = (hb_bin.get("head") or "shcs").strip().lower()
-    enriched = lookup_fastener_specs(size=size, head=head)
+    raw_head = str(hb_bin.get("head") or "").strip().lower()
+    raw_comp = str(hb_bin.get("comp_type") or "").strip().lower()
+    if not raw_head and not raw_comp:
+        raw_head, raw_comp = _infer_head_and_comp_from_blob(
+            f"{hb_bin.get('name') or ''} {hb_bin.get('extra_note') or ''}"
+        )
+    head, comp_type = normalize_head_and_comp_type(raw_head or "shcs", raw_comp or None)
+    if head == "self_tapping" and comp_type == "bolt":
+        comp_type = "self_tapping"
+    enriched = lookup_fastener_specs(size=size, head=head, drive=str(hb_bin.get("drive") or ("phillips" if head == "self_tapping" else "hex")))
+    cat_key = str(hb_bin.get("category_id") or "").strip().lower()
+    if not cat_key:
+        cat_key = "nuts_washers" if comp_type in ("nut", "washer") else ("inserts" if comp_type == "insert" else ("metric" if size.upper().startswith("M") else "imperial"))
     accent_color = (
         hb_bin.get("accent_color")
-        or CATEGORY_COLOR_MAP.get(str(hb_bin.get("category_id") or "metric"), "#0077CC")
+        or CATEGORY_COLOR_MAP.get(cat_key, "#0077CC")
     )
     return LabelData(
         part_id=hb_bin.get("bin_code") or f"BIN-{bin_4d}",
@@ -58,8 +101,8 @@ def homebox_bin_to_label_data(hb_bin: Dict[str, Any]) -> LabelData:
         size=size,
         length=length,
         head=head,
-        drive=enriched.get("drive") or "hex",
-        comp_type=hb_bin.get("comp_type") or "bolt",
+        drive=str(hb_bin.get("drive") or enriched.get("drive") or ("phillips" if head == "self_tapping" else "hex")),
+        comp_type=comp_type,
         pitch=hb_bin.get("pitch") or enriched.get("pitch") or "",
         tap_drill=hb_bin.get("tap_drill") or enriched.get("tap_drill") or "",
         clearance_drill=hb_bin.get("clearance_drill") or enriched.get("clearance_drill") or "",
@@ -85,33 +128,11 @@ def custom_spec_to_label_data(spec: Dict[str, Any], index: int = 1) -> LabelData
 
     # If head/comp_type wasn't explicitly passed in custom_labels, infer from name/extra_note if present
     if not raw_head and not raw_comp:
-        blob = f"{spec.get('name') or ''} {extra_note}".lower()
-        if "nyloc" in blob:
-            raw_head, raw_comp = "nyloc", "nut"
-        elif "pre-insert" in blob or "pre_insert" in blob or "pre-ins" in blob:
-            raw_head, raw_comp = "tnut_pre", "nut"
-        elif "post-insert" in blob or "post_insert" in blob or "post-ins" in blob:
-            raw_head, raw_comp = "tnut_post", "nut"
-        elif "t-nut" in blob or "tnut" in blob:
-            raw_head, raw_comp = "tnut_pre", "nut"
-        elif "flange" in blob:
-            raw_head, raw_comp = "flange_nut", "nut"
-        elif "square" in blob:
-            raw_head, raw_comp = "square_nut", "nut"
-        elif "acorn" in blob or "cap nut" in blob:
-            raw_head, raw_comp = "acorn_nut", "nut"
-        elif "nut" in blob:
-            raw_head, raw_comp = "nut", "nut"
-        elif "split" in blob:
-            raw_head, raw_comp = "split_washer", "washer"
-        elif "fender" in blob:
-            raw_head, raw_comp = "fender_washer", "washer"
-        elif "washer" in blob:
-            raw_head, raw_comp = "washer", "washer"
-        elif "insert" in blob:
-            raw_head, raw_comp = "insert", "insert"
+        raw_head, raw_comp = _infer_head_and_comp_from_blob(f"{spec.get('name') or ''} {extra_note}")
 
     head, comp_type = normalize_head_and_comp_type(raw_head or "shcs", raw_comp or None)
+    if head == "self_tapping" and comp_type == "bolt":
+        comp_type = "self_tapping"
     enriched = lookup_fastener_specs(size=size, head=head)
     cat_key = str(spec.get("category_id") or spec.get("category") or "").strip().lower()
     if not cat_key:

@@ -1058,15 +1058,15 @@ def _extract_cartridge_specs_from_homebox_bin(
         if m_metric.group(2):
             length = re.sub(r"(?i)\s*mm\b", "", m_metric.group(2)).strip()
 
-    # 2. Try imperial pattern if not metric: e.g. "#6-32 × 1/2", "1/4-20 x 3/4"
+    # 2. Try imperial pattern if not metric: e.g. "#6-32 × 1/2", "1/4\"-20 × 3/4\"", "3/8\"-16 × 1-1/2\""
     if not size:
         m_imp = re.search(
-            r"(#[0-9]+-[0-9]+|\d+/\d+-[0-9]+)\s*(?:[×xX*]\s*([0-9/\-\.\"]+))?",
+            r'(#[0-9]+-[0-9]+|\d+/\d+"?-[0-9]+)\s*(?:[×xX*]\s*([0-9]+-[0-9]+/[0-9]+"?|[0-9/\.\"]+))?',
             search_blob,
             flags=re.IGNORECASE,
         )
         if m_imp:
-            size = m_imp.group(1)
+            size = m_imp.group(1).replace('"-', '-', 1)
             if m_imp.group(2):
                 length = m_imp.group(2).rstrip('"')
 
@@ -1135,8 +1135,17 @@ def _extract_cartridge_specs_from_homebox_bin(
                 if "flange" in lower_blob
                 else "square_nut"
                 if "square" in lower_blob
+                else "acorn_nut"
+                if ("acorn" in lower_blob or "cap nut" in lower_blob)
                 else "nut"
             )
+    elif any(k in lower_blob for k in ("self-tapping", "self tapping", "self_tapping")):
+        is_sae = bool(size) and not size.upper().startswith("M")
+        category_id = "imperial_unc" if is_sae else "metric_coarse"
+        category_name = "Inserts, Standoffs & Specialty"
+        accent_color = "#E65100" if is_sae else "#0077CC"
+        comp_type = "self_tapping"
+        head_detected = "self_tapping"
     elif "insert" in lower_blob or "standoff" in lower_blob or "dowel" in lower_blob or "specialty" in lower_blob:
         category_id = "inserts"
         category_name = "Inserts, Standoffs & Specialty"

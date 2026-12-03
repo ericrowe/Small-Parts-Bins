@@ -299,12 +299,14 @@
                                 <td class="p-3">
                                     <select class="row-head bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs text-white">
                                         <option value="shcs" data-comp="bolt" {% if row_head in ('shcs', 'bhcs', 'fhcs', 'hex', 'pan') %}selected{% endif %}>🔩 Bolt / Screw</option>
+                                        <option value="self_tapping" data-comp="self_tapping" {% if row_head == 'self_tapping' %}selected{% endif %}>🪛 Self-Tapping Screw</option>
                                         <option value="nut" data-comp="nut" {% if row_head == 'nut' %}selected{% endif %}>⬡ Hex Nut</option>
                                         <option value="nyloc" data-comp="nut" {% if row_head == 'nyloc' %}selected{% endif %}>🔵 Nyloc Lock Nut</option>
                                         <option value="flange_nut" data-comp="nut" {% if row_head == 'flange_nut' %}selected{% endif %}>⚙️ Flange Nut</option>
                                         <option value="tnut_pre" data-comp="nut" {% if row_head in ('tnut_pre', 'tnut') %}selected{% endif %}>▭ Pre-Insert T-Nut</option>
                                         <option value="tnut_post" data-comp="nut" {% if row_head == 'tnut_post' %}selected{% endif %}>▱ Post-Insert T-Nut</option>
                                         <option value="square_nut" data-comp="nut" {% if row_head == 'square_nut' %}selected{% endif %}>◻️ Square Nut</option>
+                                        <option value="acorn_nut" data-comp="nut" {% if row_head == 'acorn_nut' %}selected{% endif %}>🌰 Acorn Nut</option>
                                         <option value="washer" data-comp="washer" {% if row_head == 'washer' %}selected{% endif %}>⭕ Flat Washer</option>
                                         <option value="fender_washer" data-comp="washer" {% if row_head == 'fender_washer' %}selected{% endif %}>🔘 Fender Washer</option>
                                         <option value="split_washer" data-comp="washer" {% if row_head == 'split_washer' %}selected{% endif %}>🌀 Split Washer</option>

@@ -152,6 +152,17 @@ def render_keepout_text(
     )
 
 
+def _split_sae_size_and_pitch(size_text: str) -> Optional[tuple[str, str]]:
+    """Split hyphenated SAE size+pitch (e.g. '#8-32', '3/8\"-16') into (major, pitch)."""
+    txt = (size_text or "").strip()
+    if not txt or txt.upper().startswith("M"):
+        return None
+    m = re.match(r'^((?:#\d+|\d+(?:/\d+)?(?:\.\d+)?)["”]?)\s*-\s*(\d+)$', txt)
+    if not m:
+        return None
+    return m.group(1).strip().rstrip('"”'), m.group(2).strip()
+
+
 def format_label_strings(spec: LabelData) -> tuple[str, str, str]:
     """Format label text strings cleanly with standard concise nomenclature."""
     if spec.comp_type in ("nut", "nyloc"):
@@ -505,12 +516,13 @@ def render_vertical_split_label_pair_svg(
 
     comp_lower = (spec.comp_type or "").lower()
     head_lower = (spec.head or "").lower()
-    is_nut = comp_lower in ("nut", "nyloc") or head_lower in ("nut", "nyloc", "flange_nut", "square_nut", "wing_nut", "tnut", "tnut_pre", "tnut_post")
+    is_nut = comp_lower in ("nut", "nyloc") or head_lower in ("nut", "nyloc", "flange_nut", "square_nut", "wing_nut", "acorn_nut", "tnut", "tnut_pre", "tnut_post")
     is_washer = comp_lower in ("washer", "split") or head_lower in ("washer", "fender_washer", "split_washer")
+    is_self_tapping = comp_lower in ("self_tapping", "wood") or head_lower == "self_tapping"
 
-    # Two-color convention for Green bins (Nuts & Washers):
-    # Top color bar indicates thread system (Blue #0077CC = Metric, Orange #E65100 = SAE/Imperial),
-    # and a small Green (#2E7D32) strip across the bottom of Label A indicates the Green bin.
+    # Two-color convention:
+    # - Green bins (Nuts & Washers): Blue/Orange top bar + Green (#2E7D32) bottom strip.
+    # - Yellow bins (Self-Tapping Screws): Blue/Orange top bar + Yellow (#D4A017) bottom strip.
     is_sae_size = bool(size_text) and not size_text.upper().startswith("M")
     if is_nut or is_washer:
         if color.upper() == "#2E7D32":
@@ -518,6 +530,12 @@ def render_vertical_split_label_pair_svg(
         else:
             top_bar_color = color
         bottom_strip_color = "#2E7D32"
+    elif is_self_tapping:
+        if color.upper() == "#D4A017":
+            top_bar_color = "#E65100" if is_sae_size else "#0077CC"
+        else:
+            top_bar_color = color
+        bottom_strip_color = "#D4A017"
     else:
         top_bar_color = color
         bottom_strip_color = ""
@@ -549,19 +567,45 @@ def render_vertical_split_label_pair_svg(
         svg_parts.append(
             f'<rect x="{-b_pad:.2f}" y="{label_h - bot_strip_h:.2f}" width="{label_w + 2 * b_pad:.2f}" height="{bot_strip_h + b_pad:.2f}" fill="{bottom_strip_color}" stroke="none"/>'
         )
-    # Size overlaid on the color bar (e.g. "M4")
+    # Size overlaid on the color bar (e.g. "M4" or two-line SAE "#8" / "-32")
     if size_text:
-        svg_parts.append(
-            render_keepout_centered_text(
-                size_text,
-                cx=cx_a,
-                y=6.25,
-                base_font_size=4.60,
-                max_width=label_w - 1.2,
-                font_weight="bold",
-                fill=bar_text_color,
+        sae_parts = _split_sae_size_and_pitch(size_text)
+        if sae_parts:
+            sae_major, sae_pitch = sae_parts
+            svg_parts.append(
+                render_keepout_centered_text(
+                    sae_major,
+                    cx=cx_a,
+                    y=4.35,
+                    base_font_size=4.00,
+                    max_width=label_w - 1.2,
+                    font_weight="bold",
+                    fill=bar_text_color,
+                )
             )
-        )
+            svg_parts.append(
+                render_keepout_centered_text(
+                    sae_pitch,
+                    cx=cx_a,
+                    y=7.75,
+                    base_font_size=2.55,
+                    max_width=label_w - 1.2,
+                    font_weight="bold",
+                    fill=bar_text_color,
+                )
+            )
+        else:
+            svg_parts.append(
+                render_keepout_centered_text(
+                    size_text,
+                    cx=cx_a,
+                    y=6.25,
+                    base_font_size=4.60,
+                    max_width=label_w - 1.2,
+                    font_weight="bold",
+                    fill=bar_text_color,
+                )
+            )
 
     # Bare length / OD below the color bar (e.g. "6", stacked column "6 / 8 / 10", or "NUT"/"WASHER" when length is blank)
 
