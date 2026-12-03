@@ -517,7 +517,7 @@ def render_vertical_split_label_pair_svg(
     comp_lower = (spec.comp_type or "").lower()
     head_lower = (spec.head or "").lower()
     is_nut = comp_lower in ("nut", "nyloc") or head_lower in ("nut", "nyloc", "flange_nut", "square_nut", "wing_nut", "acorn_nut", "tnut", "tnut_pre", "tnut_post")
-    is_washer = comp_lower in ("washer", "split") or head_lower in ("washer", "fender_washer", "split_washer")
+    is_washer = comp_lower in ("washer", "split") or head_lower in ("washer", "fender_washer", "split_washer", "star_washer")
     is_self_tapping = comp_lower in ("self_tapping", "wood") or head_lower == "self_tapping"
 
     # Two-color convention:
@@ -623,18 +623,35 @@ def render_vertical_split_label_pair_svg(
 
     if is_washer:
         od_tokens = format_washer_od_tokens(spec.length, is_sae=is_sae_size)
-        washer_y = 14.00 if (od_tokens or note_text) else 15.80
-        svg_parts.append(
-            render_keepout_centered_text(
-                "WASHER",
-                cx=cx_a,
-                y=washer_y,
-                base_font_size=1.98,
-                max_width=label_w - 2.2,
-                font_weight="bold",
-                fill="#111111",
+        if head_lower == "star_washer":
+            star_lines = ["EXTERNAL", "STAR LOCK", "WASHER"]
+            star_ys = [12.80, 15.10, 17.40] if (od_tokens or note_text) else [14.20, 17.00, 19.80]
+            star_fs = 1.55 if (od_tokens or note_text) else 1.75
+            for s_txt, s_y in zip(star_lines, star_ys):
+                svg_parts.append(
+                    render_keepout_centered_text(
+                        s_txt,
+                        cx=cx_a,
+                        y=s_y,
+                        base_font_size=star_fs,
+                        max_width=label_w - 1.6,
+                        font_weight="bold",
+                        fill="#111111",
+                    )
+                )
+        else:
+            washer_y = 14.00 if (od_tokens or note_text) else 15.80
+            svg_parts.append(
+                render_keepout_centered_text(
+                    "WASHER",
+                    cx=cx_a,
+                    y=washer_y,
+                    base_font_size=1.98,
+                    max_width=label_w - 2.2,
+                    font_weight="bold",
+                    fill="#111111",
+                )
             )
-        )
         if od_tokens:
             if len(od_tokens) == 1:
                 y_positions = [20.20] if note_text else [21.40]

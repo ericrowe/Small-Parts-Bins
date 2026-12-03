@@ -568,6 +568,7 @@ def commit_cartridge_to_homebox(
             "washer": "Flat Washer",
             "fender_washer": "Fender Washer",
             "split_washer": "Split Lock Washer",
+            "star_washer": "External Tooth Star Lock Washer",
             "insert": "Heat-Set Insert",
         }
 
@@ -582,7 +583,7 @@ def commit_cartridge_to_homebox(
             pitch = (grp.get("pitch") or "").strip()
             head_code = (grp.get("head") or "shcs").strip().lower()
             drive_code = (grp.get("drive") or "hex").strip().lower()
-            comp_type = (grp.get("comp_type") or ("nut" if head_code in ("nut", "nyloc", "flange_nut", "square_nut", "wing_nut", "acorn_nut", "tnut", "tnut_pre", "tnut_post") else "washer" if head_code in ("washer", "fender_washer", "split_washer") else "insert" if head_code == "insert" else "bolt")).strip().lower()
+            comp_type = (grp.get("comp_type") or ("nut" if head_code in ("nut", "nyloc", "flange_nut", "square_nut", "wing_nut", "acorn_nut", "tnut", "tnut_pre", "tnut_post") else "washer" if head_code in ("washer", "fender_washer", "split_washer", "star_washer") else "insert" if head_code == "insert" else "bolt")).strip().lower()
             finish = (grp.get("finish") or grp.get("material") or "Steel").strip()
             finish_key = (grp.get("finish_key") or "").strip().lower()
             qty = max(1, int(grp.get("quantity") if grp.get("quantity") is not None else (grp.get("count") or 1)))
@@ -1070,13 +1071,19 @@ def _extract_cartridge_specs_from_homebox_bin(
             if m_imp.group(2):
                 length = m_imp.group(2).rstrip('"')
 
-    # 3. Try parenthesized label in location name if still empty: e.g. "BIN-001 (M4)"
+    # 3. Try parenthesized label in location name if still empty: e.g. "BIN-001 (M4)", "BIN-071 (1/4\" Washer)"
     if not size:
         m_paren = re.search(r"\(([^)]+)\)", b_name)
         if m_paren:
             inner = m_paren.group(1).strip()
             parts = re.split(r"\s*[×xX]\s*", inner, maxsplit=1)
-            size = parts[0].strip()
+            size = re.sub(
+                r"\s+(?:External\s+Tooth\s+Star\s+Lock\s+Washer|Star\s+Lock\s+Washer|Star\s+Washer|Split\s+Lock\s+Washer|Split\s+Washer|Fender\s+Washer|Flat\s+Washer|Washer|Acorn\s+Nut|Flange\s+Nut|Square\s+Nut|Hex\s+Nut|Nyloc\s+Nut|T-Nut|Nut)\s*$",
+                "",
+                parts[0].strip(),
+                flags=re.IGNORECASE,
+            ).strip()
+            size = re.sub(r'^(\d+/\d+)["”]$', r"\1", size)
             if len(parts) > 1:
                 length = re.sub(r"\s*mm$", "", parts[1].strip(), flags=re.IGNORECASE)
 
@@ -1090,7 +1097,7 @@ def _extract_cartridge_specs_from_homebox_bin(
         accent_color = "#E65100" if (size and not size.upper().startswith("M")) else "#0077CC"
         if "washer" in lower_blob or "fender" in lower_blob:
             comp_type = "washer"
-            head_detected = "fender_washer" if "fender" in lower_blob else "split_washer" if "split" in lower_blob else "washer"
+            head_detected = "star_washer" if ("star" in lower_blob or "external tooth" in lower_blob) else "fender_washer" if "fender" in lower_blob else "split_washer" if "split" in lower_blob else "washer"
             # Aggregate all known Outer Diameters (ODs) across items in this bin (omit any washer whose OD is unknown)
             known_numeric_ods: Dict[float, str] = {}
             known_other_ods: List[str] = []

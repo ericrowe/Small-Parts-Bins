@@ -1033,4 +1033,51 @@ def test_self_tapping_label_svg_uses_pointed_icon_and_blue_yellow_two_color():
     assert 'value="acorn_nut"' in tpl
 
 
+def test_star_washer_normalization_icons_and_ui():
+    """Plan S17: star_washer normalizes to washer, renders star-washer SVG + Green strip, and appears in /ingest & /labels."""
+    from pathlib import Path
+    from fastapi.testclient import TestClient
+    from hardware.labels.canonical_label import generate_split_vertical_sheet_svg
+    from server.app.main import app
+    from server.app.services.label_service import homebox_bin_to_label_data
+    from server.app.services.part_ingestor_service import (
+        HEAD_DISPLAY_NAMES,
+        WASHER_HEAD_TYPES,
+        normalize_head_and_comp_type,
+    )
+
+    assert "star_washer" in WASHER_HEAD_TYPES
+    assert "star_washer" in HEAD_DISPLAY_NAMES
+    assert normalize_head_and_comp_type("star_washer") == ("star_washer", "washer")
+    assert normalize_head_and_comp_type("external tooth") == ("star_washer", "washer")
+
+    lbl = homebox_bin_to_label_data(
+        {
+            "bin_4digit": "0069",
+            "size": "M4",
+            "length": "8 mm",
+            "name": "M4 × 8 mm External Tooth Star Lock Washer (Stainless Steel)",
+        }
+    )
+    assert lbl.head == "star_washer"
+    assert lbl.comp_type == "washer"
+    svg = generate_split_vertical_sheet_svg([lbl])
+    assert "part-illustration-star-washer" in svg
+    assert "#2E7D32" in svg
+    assert ">EXTERNAL<" in svg
+    assert ">STAR LOCK<" in svg
+
+    from server.app.services.homebox_service import _extract_cartridge_specs_from_homebox_bin
+    s71 = _extract_cartridge_specs_from_homebox_bin('BIN-071 (1/4" Washer)', "", "BIN-071", [])
+    assert s71["size"] == "1/4"
+    s72 = _extract_cartridge_specs_from_homebox_bin("BIN-072 (#8 Star Washer)", "", "BIN-072", [])
+    assert s72["size"] == "#8"
+    assert s72["head"] == "star_washer"
+
+    ingest_html = TestClient(app).get("/ingest").text
+    assert "star_washer" in ingest_html
+    labels_tpl = (Path(__file__).resolve().parents[1] / "templates" / "label_batch_export.html").read_text(encoding="utf-8")
+    assert 'value="star_washer"' in labels_tpl
+
+
 

@@ -299,6 +299,7 @@
         { value: "washer", label: "Flat Washer (Standard or ID × OD)", comp: "washer", title: "Flat Washer" },
         { value: "fender_washer", label: "Fender Washer (Large OD, ID × OD)", comp: "washer", title: "Fender Washer" },
         { value: "split_washer", label: "Split Lock Washer", comp: "washer", title: "Split Lock Washer" },
+        { value: "star_washer", label: "External Tooth Star Lock Washer", comp: "washer", title: "External Tooth Star Lock Washer" },
         { value: "insert", label: "Brass Heat-Set Insert", comp: "insert", title: "Brass Heat-Set Insert" }
     ];
 
@@ -615,13 +616,13 @@
         const sz = (g0.size || "").trim();
         const bareLen = (g0.length || "").replace(/\s*mm$/i, "").trim();
         const allNuts = currentGroups.every(g => g.comp_type === "nut" || ["nut", "nyloc", "flange_nut", "square_nut", "acorn_nut", "tnut", "tnut_pre", "tnut_post"].includes(g.head));
-        const allWashers = currentGroups.every(g => g.comp_type === "washer" || ["washer", "fender_washer", "split_washer"].includes(g.head));
+        const allWashers = currentGroups.every(g => g.comp_type === "washer" || ["washer", "fender_washer", "split_washer", "star_washer"].includes(g.head));
         let lbl = "";
         if (allNuts) {
             const nTag = g0.head === "nyloc" ? "Nyloc" : g0.head === "flange_nut" ? "Flange Nut" : g0.head === "square_nut" ? "Square Nut" : g0.head === "acorn_nut" ? "Acorn Nut" : g0.head === "tnut_pre" ? "Pre-Insert T-Nut" : g0.head === "tnut_post" ? "Post-Insert T-Nut" : g0.head === "tnut" ? "T-Nut" : "Nut";
             lbl = bareLen ? `${sz} × ${bareLen} ${nTag}` : `${sz} ${nTag}`;
         } else if (allWashers) {
-            const wTag = g0.head === "split_washer" ? "Split Washer" : "Washer";
+            const wTag = g0.head === "split_washer" ? "Split Washer" : g0.head === "star_washer" ? "Star Washer" : "Washer";
             lbl = bareLen ? `${sz} × ${bareLen} ${wTag}` : `${sz} ${wTag}`;
         } else {
             lbl = bareLen ? `${sz} × ${bareLen}` : sz;
@@ -758,7 +759,7 @@
             ).join("");
 
             const isNut = g.comp_type === "nut" || ["nut", "nyloc", "flange_nut", "square_nut", "acorn_nut", "tnut", "tnut_pre", "tnut_post"].includes(g.head);
-            const isWasher = g.comp_type === "washer" || ["washer", "fender_washer", "split_washer"].includes(g.head);
+            const isWasher = g.comp_type === "washer" || ["washer", "fender_washer", "split_washer", "star_washer"].includes(g.head);
             const isInsert = g.comp_type === "insert" || g.head === "insert";
             const showDrive = !(isNut || isWasher || isInsert);
             if (!showDrive) {

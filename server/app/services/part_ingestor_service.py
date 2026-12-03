@@ -36,7 +36,7 @@ from server.app.seed import find_fasteners_json
 logger = logging.getLogger(__name__)
 
 NUT_HEAD_TYPES = {"nut", "nyloc", "flange_nut", "square_nut", "wing_nut", "acorn_nut", "tnut", "tnut_pre", "tnut_post"}
-WASHER_HEAD_TYPES = {"washer", "fender_washer", "split_washer"}
+WASHER_HEAD_TYPES = {"washer", "fender_washer", "split_washer", "star_washer"}
 
 HEAD_DISPLAY_NAMES: Dict[str, str] = {
     "shcs": "Socket Head Cap Screw",
@@ -57,6 +57,7 @@ HEAD_DISPLAY_NAMES: Dict[str, str] = {
     "washer": "Flat Washer",
     "fender_washer": "Fender Washer",
     "split_washer": "Split Lock Washer",
+    "star_washer": "External Tooth Star Lock Washer",
     "insert": "Brass Heat-Set Insert",
 }
 
@@ -174,6 +175,13 @@ def normalize_head_and_comp_type(raw_head: Optional[str], raw_comp: Optional[str
         "lock_washer": "split_washer",
         "split": "split_washer",
         "split_lock_washer": "split_washer",
+        "star": "star_washer",
+        "star_washer": "star_washer",
+        "star washer": "star_washer",
+        "star_lock_washer": "star_washer",
+        "external_tooth": "star_washer",
+        "external tooth": "star_washer",
+        "external_tooth_washer": "star_washer",
         "heat_set_insert": "insert",
     }
     h = aliases.get(h, h)

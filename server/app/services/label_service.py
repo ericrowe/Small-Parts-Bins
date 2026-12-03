@@ -59,6 +59,8 @@ def _infer_head_and_comp_from_blob(blob: str) -> tuple[str, str]:
         return "acorn_nut", "nut"
     if "nut" in b:
         return "nut", "nut"
+    if "star" in b or "external tooth" in b:
+        return "star_washer", "washer"
     if "split" in b:
         return "split_washer", "washer"
     if "fender" in b:

@@ -60,6 +60,7 @@ Every plan MUST include all 7 mandatory sections:
 - **`S14`**: Acorn / Cap Nut Support in Cartridge Parts Ingestor ([`docs/plans/complete/2026-12-02-S14_acorn_nut_ingestor_support_plan.md`](complete/2026-12-02-S14_acorn_nut_ingestor_support_plan.md)) (`ARCHIVED`)
 - **`S15`**: Self-Tapping Screw Pointed Label Icon & Blue/Yellow Two-Color Strip ([`docs/plans/complete/2026-12-02-S15_self_tapping_label_icon_and_yellow_strip_plan.md`](complete/2026-12-02-S15_self_tapping_label_icon_and_yellow_strip_plan.md)) (`ARCHIVED`)
 - **`S16`**: Two-Line SAE Thread Size & Pitch Layout on Label A Top Color Bar ([`docs/plans/complete/2026-12-02-S16_sae_two_line_label_size_and_pitch_plan.md`](complete/2026-12-02-S16_sae_two_line_label_size_and_pitch_plan.md)) (`ARCHIVED`)
+- **`S17`**: External Tooth Star Lock Washer Support in Ingestor & Label Generator ([`docs/plans/complete/2026-12-02-S17_star_lock_washer_ingestor_and_label_plan.md`](complete/2026-12-02-S17_star_lock_washer_ingestor_and_label_plan.md)) (`ARCHIVED`)
 
 ---
 

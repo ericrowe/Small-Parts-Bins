@@ -272,6 +272,14 @@ def get_label_b_part_illustration_svg(
             <line x1="60" y1="15" x2="55" y2="33" stroke="{color}" stroke-width="3.5" stroke-linecap="round"/>
         </g>'''
 
+    # 7b. External Tooth Star Lock Washer (12-tooth radial gear ring + center bore)
+    if h_type == "star_washer":
+        return f'''<g class="part-illustration-star-washer" {transform}>
+            <polygon points="50,6 57,18 70,11 71,25 85,24 79,37 93,42 82,50 93,58 79,63 85,76 71,75 70,89 57,82 50,94 43,82 30,89 29,75 15,76 21,63 7,58 18,50 7,42 21,37 15,24 29,25 30,11 43,18" fill="{color}"/>
+            <circle cx="50" cy="50" r="28" fill="none" stroke="#FFFFFF" stroke-width="2.4" opacity="0.7"/>
+            <circle cx="50" cy="50" r="20" fill="#FFFFFF"/>
+        </g>'''
+
     # 8. Fender Washer (Extra-wide OD with small inner hole)
     if h_type == "fender_washer":
         return f'''<g class="part-illustration-fender-washer" {transform}>
