@@ -35,7 +35,7 @@ from server.app.seed import find_fasteners_json
 
 logger = logging.getLogger(__name__)
 
-NUT_HEAD_TYPES = {"nut", "nyloc", "flange_nut", "square_nut", "wing_nut", "tnut", "tnut_pre", "tnut_post"}
+NUT_HEAD_TYPES = {"nut", "nyloc", "flange_nut", "square_nut", "wing_nut", "acorn_nut", "tnut", "tnut_pre", "tnut_post"}
 WASHER_HEAD_TYPES = {"washer", "fender_washer", "split_washer"}
 
 HEAD_DISPLAY_NAMES: Dict[str, str] = {
@@ -50,6 +50,7 @@ HEAD_DISPLAY_NAMES: Dict[str, str] = {
     "flange_nut": "Flange Hex Nut",
     "square_nut": "Square Nut",
     "wing_nut": "Wing Nut",
+    "acorn_nut": "Acorn Nut",
     "tnut": "T-Nut",
     "tnut_pre": "Pre-Insert T-Nut",
     "tnut_post": "Post-Insert T-Nut",
@@ -147,6 +148,12 @@ def normalize_head_and_comp_type(raw_head: Optional[str], raw_comp: Optional[str
         "square nut": "square_nut",
         "wing": "wing_nut",
         "wing nut": "wing_nut",
+        "acorn": "acorn_nut",
+        "acorn_nut": "acorn_nut",
+        "acorn nut": "acorn_nut",
+        "cap_nut": "acorn_nut",
+        "cap nut": "acorn_nut",
+        "dome_nut": "acorn_nut",
         "t_nut": "tnut",
         "t-nut": "tnut",
         "pre_insert_tnut": "tnut_pre",

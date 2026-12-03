@@ -963,4 +963,29 @@ def test_vector_icons_self_tapping_flat_head_and_phillips_drive():
     assert "<svg" in drive_svg or "<path" in drive_svg or "<line" in drive_svg or "<polygon" in drive_svg
 
 
+def test_acorn_nut_normalization_specs_and_ui():
+    """Plan S14: acorn_nut normalizes to ('acorn_nut', 'nut'), resolves nut wrench flats, and renders in /ingest."""
+    from fastapi.testclient import TestClient
+    from server.app.main import app
+    from server.app.services.part_ingestor_service import (
+        HEAD_DISPLAY_NAMES,
+        NUT_HEAD_TYPES,
+        lookup_fastener_specs,
+        normalize_head_and_comp_type,
+    )
+
+    assert "acorn_nut" in NUT_HEAD_TYPES
+    assert "acorn_nut" in HEAD_DISPLAY_NAMES
+    assert normalize_head_and_comp_type("acorn") == ("acorn_nut", "nut")
+    specs = lookup_fastener_specs("M4", head="acorn_nut")
+    assert specs["tool_key"] == "7.0 mm"
+    assert specs["category_id"] == "nuts_washers"
+
+    client = TestClient(app)
+    resp = client.get("/ingest")
+    assert resp.status_code == 200
+    assert "acorn_nut" in resp.text
+    assert "showDrive" in resp.text
+
+
 

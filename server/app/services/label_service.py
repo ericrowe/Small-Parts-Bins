@@ -98,6 +98,8 @@ def custom_spec_to_label_data(spec: Dict[str, Any], index: int = 1) -> LabelData
             raw_head, raw_comp = "flange_nut", "nut"
         elif "square" in blob:
             raw_head, raw_comp = "square_nut", "nut"
+        elif "acorn" in blob or "cap nut" in blob:
+            raw_head, raw_comp = "acorn_nut", "nut"
         elif "nut" in blob:
             raw_head, raw_comp = "nut", "nut"
         elif "split" in blob:

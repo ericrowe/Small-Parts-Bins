@@ -561,6 +561,7 @@ def commit_cartridge_to_homebox(
             "flange_nut": "Flange Hex Nut",
             "square_nut": "Square Nut",
             "wing_nut": "Wing Nut",
+            "acorn_nut": "Acorn Nut",
             "tnut": "T-Nut",
             "tnut_pre": "Pre-Insert T-Nut",
             "tnut_post": "Post-Insert T-Nut",
@@ -581,7 +582,7 @@ def commit_cartridge_to_homebox(
             pitch = (grp.get("pitch") or "").strip()
             head_code = (grp.get("head") or "shcs").strip().lower()
             drive_code = (grp.get("drive") or "hex").strip().lower()
-            comp_type = (grp.get("comp_type") or ("nut" if head_code in ("nut", "nyloc", "flange_nut", "square_nut", "wing_nut", "tnut", "tnut_pre", "tnut_post") else "washer" if head_code in ("washer", "fender_washer", "split_washer") else "insert" if head_code == "insert" else "bolt")).strip().lower()
+            comp_type = (grp.get("comp_type") or ("nut" if head_code in ("nut", "nyloc", "flange_nut", "square_nut", "wing_nut", "acorn_nut", "tnut", "tnut_pre", "tnut_post") else "washer" if head_code in ("washer", "fender_washer", "split_washer") else "insert" if head_code == "insert" else "bolt")).strip().lower()
             finish = (grp.get("finish") or grp.get("material") or "Steel").strip()
             finish_key = (grp.get("finish_key") or "").strip().lower()
             qty = max(1, int(grp.get("quantity") if grp.get("quantity") is not None else (grp.get("count") or 1)))

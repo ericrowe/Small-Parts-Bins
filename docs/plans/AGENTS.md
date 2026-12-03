@@ -57,6 +57,7 @@ Every plan MUST include all 7 mandatory sections:
 - **`S11`**: Nut & Dual-Diameter Washer Support in Cartridge Parts Ingestor (`/ingest` & `/labels`) ([`docs/plans/complete/2026-11-17-S11_nut_and_dual_diameter_washer_ingestor_plan.md`](complete/2026-11-17-S11_nut_and_dual_diameter_washer_ingestor_plan.md)) (`ARCHIVED`)
 - **`S12`**: Fix Multi-Screw Cluster Patch Mask Shape Mismatch in `classify_bolt_head_type` (`IMG_6399.jpeg`) ([`docs/plans/complete/2026-11-16-S12_cluster_patch_mask_shape_mismatch_bugfix_plan.md`](complete/2026-11-16-S12_cluster_patch_mask_shape_mismatch_bugfix_plan.md)) (`ARCHIVED`)
 - **`S13`**: Self-Tapping Screw Hardware Type, Drive Type Selector & Today's Homebox Record Backfill ([`docs/plans/complete/2026-12-02-S13_self_tapping_screw_and_drive_type_ingestor_plan.md`](complete/2026-12-02-S13_self_tapping_screw_and_drive_type_ingestor_plan.md)) (`ARCHIVED`)
+- **`S14`**: Acorn / Cap Nut Support in Cartridge Parts Ingestor ([`docs/plans/complete/2026-12-02-S14_acorn_nut_ingestor_support_plan.md`](complete/2026-12-02-S14_acorn_nut_ingestor_support_plan.md)) (`ARCHIVED`)
 
 ---
 

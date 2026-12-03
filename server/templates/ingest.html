@@ -292,6 +292,7 @@
         { value: "nyloc", label: "Nyloc Lock Nut", comp: "nut", title: "Nyloc Lock Nut" },
         { value: "flange_nut", label: "Flange / Serrated Nut", comp: "nut", title: "Flange Hex Nut" },
         { value: "square_nut", label: "Square Nut", comp: "nut", title: "Square Nut" },
+        { value: "acorn_nut", label: "Acorn / Cap Nut", comp: "nut", title: "Acorn Nut", defaultDrive: "none" },
         { value: "tnut_pre", label: "Pre-Insert T-Nut (Slide-In Extrusion)", comp: "nut", title: "Pre-Insert T-Nut" },
         { value: "tnut_post", label: "Post-Insert T-Nut (Drop-In / Hammer / Roll-In)", comp: "nut", title: "Post-Insert T-Nut" },
         { value: "tnut", label: "T-Nut (Generic / Wood)", comp: "nut", title: "T-Nut" },
@@ -613,11 +614,11 @@
         const g0 = currentGroups[0];
         const sz = (g0.size || "").trim();
         const bareLen = (g0.length || "").replace(/\s*mm$/i, "").trim();
-        const allNuts = currentGroups.every(g => g.comp_type === "nut" || ["nut", "nyloc", "flange_nut", "square_nut", "tnut", "tnut_pre", "tnut_post"].includes(g.head));
+        const allNuts = currentGroups.every(g => g.comp_type === "nut" || ["nut", "nyloc", "flange_nut", "square_nut", "acorn_nut", "tnut", "tnut_pre", "tnut_post"].includes(g.head));
         const allWashers = currentGroups.every(g => g.comp_type === "washer" || ["washer", "fender_washer", "split_washer"].includes(g.head));
         let lbl = "";
         if (allNuts) {
-            const nTag = g0.head === "nyloc" ? "Nyloc" : g0.head === "flange_nut" ? "Flange Nut" : g0.head === "square_nut" ? "Square Nut" : g0.head === "tnut_pre" ? "Pre-Insert T-Nut" : g0.head === "tnut_post" ? "Post-Insert T-Nut" : g0.head === "tnut" ? "T-Nut" : "Nut";
+            const nTag = g0.head === "nyloc" ? "Nyloc" : g0.head === "flange_nut" ? "Flange Nut" : g0.head === "square_nut" ? "Square Nut" : g0.head === "acorn_nut" ? "Acorn Nut" : g0.head === "tnut_pre" ? "Pre-Insert T-Nut" : g0.head === "tnut_post" ? "Post-Insert T-Nut" : g0.head === "tnut" ? "T-Nut" : "Nut";
             lbl = bareLen ? `${sz} × ${bareLen} ${nTag}` : `${sz} ${nTag}`;
         } else if (allWashers) {
             const wTag = g0.head === "split_washer" ? "Split Washer" : "Washer";
@@ -756,8 +757,13 @@
                 `<option value="${f.label}" ${(f.key === resolvedFinish.key || f.label === g.finish) ? 'selected' : ''}>${f.label}</option>`
             ).join("");
 
-            const isNut = g.comp_type === "nut" || ["nut", "nyloc", "flange_nut", "square_nut", "tnut", "tnut_pre", "tnut_post"].includes(g.head);
+            const isNut = g.comp_type === "nut" || ["nut", "nyloc", "flange_nut", "square_nut", "acorn_nut", "tnut", "tnut_pre", "tnut_post"].includes(g.head);
             const isWasher = g.comp_type === "washer" || ["washer", "fender_washer", "split_washer"].includes(g.head);
+            const isInsert = g.comp_type === "insert" || g.head === "insert";
+            const showDrive = !(isNut || isWasher || isInsert);
+            if (!showDrive) {
+                g.drive = "none";
+            }
 
             const sizeLabel = isWasher ? "Size / Inner Dia (ID)" : "Thread Size";
             const sizePlaceholder = isWasher ? "e.g. M4 or 4.3 mm" : "e.g. M3, M4";
@@ -817,7 +823,7 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div class="grid grid-cols-1 ${showDrive ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-2.5">
                     <div>
                         <label class="block text-xs text-slate-400 mb-1">Hardware / Head Style</label>
                         <select id="grp-head-${idx}" onchange="onGroupSpecChange(${idx}, 'head', this.value)"
@@ -825,6 +831,7 @@
                             ${headOptsHtml}
                         </select>
                     </div>
+                    ${showDrive ? `
                     <div>
                         <label class="block text-xs text-slate-400 mb-1">Drive Type</label>
                         <select id="grp-drive-${idx}" onchange="onGroupSpecChange(${idx}, 'drive', this.value)"
@@ -832,6 +839,7 @@
                             ${driveOptsHtml}
                         </select>
                     </div>
+                    ` : ''}
                     <div>
                         <label class="block text-xs text-slate-400 mb-1">Finish / Material (Kept Separate in Bin)</label>
                         <select id="grp-finish-${idx}" onchange="onGroupSpecChange(${idx}, 'finish', this.value)"
